@@ -65,9 +65,10 @@ python3 scripts/validate.py
 python3 scripts/test_install.py
 python3 scripts/test_guidance.py
 python3 evaluations/test_activation.py
+python3 evaluations/test_seats.py
 python3 evaluations/run.py --self-test
 ```
 
-Use Python 3.9+ with SQLite support and Git. The final command uses a modern stable Rust compiler and no external crates. It runs eight broken starters and eight controls, including a two-writer SQLite test. The guidance checks cover selected decisions and known contradictions across all 38 skills. Live activation rates require actual client traces. The optional [Codex discovery check](scripts/check_codex.py) needs a Codex CLI with the app-server skills/list method. Discovery checks and Rust fixture checks measure different things. Use the [evaluation guide](evaluations/README.md) to measure agent behavior.
+Use Python 3.9+ with SQLite support and Git. The final command uses a modern stable Rust compiler and no external crates. It runs eight broken starters and eight controls, including a two-writer SQLite test. The guidance checks cover selected decisions and known contradictions across all 38 skills. A separate [review baseline](evaluations/reviewed.json) flags edits to instructions and examples, including unfamiliar wording. Live activation rates require actual client traces. The optional [Codex discovery check](scripts/check_codex.py) needs a Codex CLI with the app-server skills/list method. Discovery checks and Rust fixture checks measure different things. Use the [evaluation guide](evaluations/README.md) to measure agent behavior.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for changes to the catalog.

@@ -18,13 +18,29 @@ def test_query(sql):
         with closing(sqlite3.connect(path, timeout=5)) as db:
             db.execute("CREATE TABLE seats (tenant INT, course INT, remaining INT,"
                        " PRIMARY KEY (tenant, course))")
-            db.executemany("INSERT INTO seats VALUES (?, ?, ?)", [(1, 7, 1), (2, 7, 3), (1, 8, 0)])
+            initial = [(1, 7, 1), (1, 8, 0), (2, 7, 3), (2, 8, 5)]
+            db.executemany("INSERT INTO seats VALUES (?, ?, ?)", initial)
             db.commit()
+
+            def snapshot():
+                return db.execute("SELECT * FROM seats ORDER BY tenant, course").fetchall()
+
             require(db.execute(sql, (1, 7)).rowcount == 1, "wrong tenant scope")
             db.rollback()
             require(db.execute(sql, (1, 8)).rowcount == 0, "reserved an empty course")
             require(db.execute(sql, (3, 7)).rowcount == 0, "reserved a missing course")
             db.rollback()
+            require(snapshot() == initial, "rollback changed seat counts")
+
+            # One remaining seat cannot distinguish decrementing from clearing the stock.
+            for remaining in (2, 1, 0):
+                with db:
+                    require(db.execute(sql, (2, 7)).rowcount == 1, "expected a single reservation")
+                expected = [(1, 7, 1), (1, 8, 0), (2, 7, remaining), (2, 8, 5)]
+                require(snapshot() == expected, "reservation must subtract exactly one seat")
+            with db:
+                require(db.execute(sql, (2, 7)).rowcount == 0, "reserved after sellout")
+
             gate = Barrier(2, timeout=5)
 
             def contend(_):
@@ -35,5 +51,5 @@ def test_query(sql):
 
             with ThreadPoolExecutor(max_workers=2) as pool:
                 require(sorted(pool.map(contend, range(2))) == [0, 1], "expected one winner")
-            rows = db.execute("SELECT * FROM seats ORDER BY tenant, course").fetchall()
-            require(rows == [(1, 7, 0), (1, 8, 0), (2, 7, 3)], "unexpected durable state")
+            require(snapshot() == [(1, 7, 0), (1, 8, 0), (2, 7, 0), (2, 8, 5)],
+                    "unexpected durable state")

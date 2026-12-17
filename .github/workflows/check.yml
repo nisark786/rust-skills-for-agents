@@ -14,6 +14,7 @@ jobs:
       - run: python3 scripts/test_install.py
       - run: python3 scripts/test_guidance.py
       - run: python3 evaluations/test_activation.py
+      - run: python3 evaluations/test_seats.py
       - run: python3 evaluations/run.py --self-test
   windows-install:
     runs-on: windows-latest

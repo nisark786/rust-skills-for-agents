@@ -76,6 +76,7 @@ def score(report):
             continue
         if not isinstance(loaded, list) or any(not isinstance(n, str) or not n.strip() for n in loaded):
             raise ValueError(f"Expected a list of observed skill names for {key}")
+        loaded = [name.strip() for name in loaded]
         if not all(isinstance(s, str) and s.strip() for s in
                    [item["evidence"], report["version"], report["model"]]):
             raise ValueError(f"Observed trial {key} requires trace evidence, client version and model")

@@ -1,4 +1,6 @@
 """Focused regression rules for reviewed decisions, not a general prose verifier."""
+import hashlib
+import json
 import re
 
 # Per skill: trigger cue, required advice, contradictory instruction.
@@ -49,6 +51,39 @@ def normalized(text):
     return " ".join(text.casefold().replace("`", "").split())
 
 
+def fingerprint(body, example):
+    """Identify the reviewed instructions and example, independent of checkout EOLs."""
+    parts = [s.replace("\r\n", "\n") for s in (body, example)]
+    return hashlib.sha256(json.dumps(parts, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def check_revision(name, body, example, reviewed):
+    actual = fingerprint(body, example)
+    if reviewed.get(name) != actual:
+        raise ValueError(
+            f"{name}: guidance changed. Review the instructions and example before "
+            f"updating evaluations/reviewed.json. Current fingerprint: {actual}"
+        )
+
+
+# Detect unconditional cloning even with Markdown, passive voice or a lead-in.
+CLONE = r"(?:clon(?:e|es|ed|ing)|duplicat(?:e|es|ed|ing))"
+BLANKET = re.compile(
+    rf"\b(?:always|automatically|unconditionally|by default)\s*,?\s*(?:call |use )?\.?{CLONE}\b"
+    rf"|\b{CLONE}\s+(?:all|each|every)\s+(?:borrowed )?(?:values?|inputs?|references?|arguments?)\b"
+    rf"|\b{CLONE}\s+(?:as (?:the |a )?first (?:resort|response|step)|automatically|by default)\b"
+)
+CAUTION = re.compile(r"\b(?:never|avoid|not|don't|shouldn't|mustn't|cannot|instead of|only when)\b")
+
+
+def advises_blanket_cloning(text):
+    plain = normalized(text).replace("’", "'").replace("*", "")
+    for clause in re.split(r"[!?;]|\.(?=\s|$)|\b(?:but|however)\b", plain):
+        if BLANKET.search(clause) and not CAUTION.search(clause):
+            return True
+    return False
+
+
 def check_guidance(case, body, example):
     name = case["skill"]
     cue, required, forbidden = POLICY[name.removeprefix("rust-")]
@@ -59,6 +94,8 @@ def check_guidance(case, body, example):
     instructions = normalized(body.partition("## Verification")[0])
     if normalized(required) not in instructions:
         raise ValueError(f"{name}: missing reviewed rule {required!r}")
+    if name == "rust-ownership" and any(advises_blanket_cloning(t) for t in (body, example)):
+        raise ValueError(f"{name}: contradictory advice to clone by default")
     # Match a standalone directive without treating "do not ..." as an instruction to do it.
     for line in (body + "\n" + example).splitlines():
         for sentence in re.split(r"(?<=[.!?])\s+", normalized(line)):

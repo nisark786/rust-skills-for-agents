@@ -46,10 +46,23 @@ class ActivationTest(unittest.TestCase):
         self.assertEqual(len(result["positive_activation"]["issues"]), 1)
         self.assertEqual(len(result["false_activation"]["issues"]), 1)
 
+    def test_surrounding_whitespace(self):
+        for key, (_, target, _) in self.rows.items():
+            self.sample["observations"].append(
+                {"id": key, "loaded": [f"\t {target} \r\n\u00a0"], "evidence": "fixture"})
+        result = score(self.sample)
+        self.assertTrue(result["complete"])
+        for metric in ("positive_activation", "false_activation"):
+            self.assertEqual(result[metric]["rate"], 1)
+        for issue in result["false_activation"]["issues"]:
+            self.assertEqual(issue["loaded"], [issue["target"]])
+        self.assertTrue(self.sample["observations"][0]["loaded"][0].startswith("\t"))
+
     def test_reject_bad_evidence(self):
         key = next(iter(self.rows))
         row = {"id": key, "loaded": [], "evidence": "fixture"}
         for rows in ([row, row], [dict(row, evidence="")], [dict(row, id="missing")],
+                     [dict(row, loaded=["  \t"])], [dict(row, loaded=[None])],
                      [dict(row, loaded="rust-cli")]):
             with self.assertRaises(ValueError):
                 score(dict(self.sample, observations=rows))
