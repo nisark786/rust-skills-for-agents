@@ -1,0 +1,230 @@
+[
+  {
+    "skill": "rust-core",
+    "trigger": "Parse an optional Rust port without treating invalid values as missing.",
+    "skip": "Change the Rust workspace resolver.",
+    "check": "Test a normal value, both boundaries, malformed input and missing input. For arithmetic-sensitive code compare debug and release behavior."
+  },
+  {
+    "skill": "rust-ownership",
+    "trigger": "Fix E0502 in a Rust Vec update without cloning the entire vector.",
+    "skip": "Decide whether a Rust trait can be used as dyn Handler.",
+    "check": "Recompile the failing caller and test reuse of the original owner, mutation and drop order where observable. Identify any new allocation."
+  },
+  {
+    "skill": "rust-type-system",
+    "trigger": "Make my Rust sink trait usable behind dyn with two implementations.",
+    "skip": "Fix a moved Vec in a Rust loop.",
+    "check": "Compile representative concrete and erased callers where supported. Test an external implementor and confirm undesired calls fail for the expected reason."
+  },
+  {
+    "skill": "rust-error-handling",
+    "trigger": "Preserve the original I/O error in my Rust configuration loader.",
+    "skip": "Configure tracing span fields for an existing service.",
+    "check": "Assert variants and source chains on failure and exercise recovery. Check that user-facing messages contain no internal paths, queries or secrets."
+  },
+  {
+    "skill": "rust-collections",
+    "trigger": "Deduplicate a Rust Vec while keeping insertion order.",
+    "skip": "Parallelize a CPU-heavy image transform with Rayon.",
+    "check": "Test empty data, repeated keys, invalid elements and ordering. Measure representative allocation or timing if claiming improvement."
+  },
+  {
+    "skill": "rust-macros",
+    "trigger": "Fix my Rust derive macro dropping where clauses.",
+    "skip": "Replace a duplicated expression with a private Rust function.",
+    "check": "Compile pass and fail fixtures from a consumer crate. Check diagnostics at the intended token and test a side-effecting argument and a shadowed identifier."
+  },
+  {
+    "skill": "rust-unsafe",
+    "trigger": "Check the soundness of a Rust unsafe buffer initializer.",
+    "skip": "Fix E0382 in safe code.",
+    "check": "Exercise boundary and panic paths in safe tests. Where supported run cargo +nightly miri test on the affected package. Record unsupported paths and residual proof obligations even after a pass."
+  },
+  {
+    "skill": "rust-architecture",
+    "trigger": "Should the shared business rules of my Rust CLI and server live in another crate?",
+    "skip": "Upgrade serde in Cargo.lock.",
+    "check": "Inspect cargo tree or metadata for changed edges and cycles. Exercise one real caller through the boundary and check that pure logic remains testable without infrastructure."
+  },
+  {
+    "skill": "rust-api-design",
+    "trigger": "Can I add a variant to my published Rust enum without breaking consumers?",
+    "skip": "Define a JSON error response in Axum.",
+    "check": "Compile a consumer against the supported feature sets. Run doctests and the project's SemVer checker if present. Report source and behavior changes separately."
+  },
+  {
+    "skill": "rust-cargo",
+    "trigger": "Why is a Rust workspace dependency pulling in std with default features disabled?",
+    "skip": "Design a pure eligibility module for two binaries.",
+    "check": "Review manifest and lockfile diffs. Check the package with defaults and supported alternatives, the declared MSRV where available and the workspace configuration used by CI."
+  },
+  {
+    "skill": "rust-patterns",
+    "trigger": "Replace conflicting Rust booleans with a safe draft publication state machine.",
+    "skip": "Fix a Tokio JoinHandle leak.",
+    "check": "Test each valid edge and at least one forbidden edge. For typestate compile a valid consumer and confirm a prohibited call fails specifically due to the state."
+  },
+  {
+    "skill": "rust-refactoring",
+    "trigger": "Extract this Rust loop into helpers without changing the order of writes.",
+    "skip": "Review my Rust patch without modifying files.",
+    "check": "Run the same cases before and after. Compare output, errors and effect counts. Compile affected targets and inspect the diff for public API drift."
+  },
+  {
+    "skill": "rust-documentation",
+    "trigger": "Add runnable Rustdoc examples for my public library API.",
+    "skip": "Rewrite a marketing headline.",
+    "check": "Run cargo test --doc for the affected library and cargo doc --no-deps with the relevant features. Inspect warnings and check the rendered example through a public import."
+  },
+  {
+    "skill": "rust-async",
+    "trigger": "My hand-written Rust Future sometimes never wakes after Pending.",
+    "skip": "Set up graceful shutdown for a Tokio server.",
+    "check": "Drive immediate-ready, pending-then-ready and early drop paths. Check wakeups and externally visible progress after cancellation."
+  },
+  {
+    "skill": "rust-tokio",
+    "trigger": "Make a Tokio worker pool shut down without dropping queued jobs.",
+    "skip": "Explain the Send bound on an abstract Rust trait.",
+    "check": "Test cancellation mid-operation, saturated capacity, worker panic and shutdown with outstanding senders. Assert every accepted job has a defined outcome and no task silently detaches."
+  },
+  {
+    "skill": "rust-concurrency",
+    "trigger": "Fix a lock order deadlock in Rust std threads.",
+    "skip": "Benchmark a Rayon reduction.",
+    "check": "Test concurrent contenders, shutdown and failure while holding state. Use barriers or an existing Loom model for interleavings and time-bound deadlock tests."
+  },
+  {
+    "skill": "rust-parallelism",
+    "trigger": "Use Rayon to speed up my Rust image histogram while preserving counts.",
+    "skip": "Bound concurrent HTTP requests in Tokio.",
+    "check": "Compare with a serial oracle over empty, uneven and large inputs at one and multiple thread counts. Report release timing, variance and peak memory where relevant."
+  },
+  {
+    "skill": "rust-backend",
+    "trigger": "Design a retry-safe Rust HTTP create endpoint with a request deadline.",
+    "skip": "Fix an Axum extractor ordering error.",
+    "check": "Exercise success, validation, denied access, saturation, duplicate requests and a lost response after commit. Assert both response contract and durable effects."
+  },
+  {
+    "skill": "rust-axum",
+    "trigger": "My Axum handler with Json and State fails the Handler bound.",
+    "skip": "Configure shared data across Actix workers.",
+    "check": "Test the assembled router with oneshot or the existing harness. Assert status, headers, response body and whether the handler ran on missing auth, wrong media type, malformed JSON and excessive size."
+  },
+  {
+    "skill": "rust-actix",
+    "trigger": "Why does my Actix Web counter reset between workers?",
+    "skip": "Compose an Axum router with Tower layers.",
+    "check": "Use actix_web::test to check the assembled app, rejection bodies and scope state. For cross-worker claims test a real multi-worker server with independent connections."
+  },
+  {
+    "skill": "rust-database",
+    "trigger": "Prevent overselling the final seat with Rust SQLx and PostgreSQL.",
+    "skip": "Pick a TTL for a Redis cache key.",
+    "check": "Use an isolated matching database. Test migration from a previous schema, rollback, concurrent writers, cross-tenant reads and writes, and pool exhaustion. Check SQLx offline metadata when applicable."
+  },
+  {
+    "skill": "rust-redis",
+    "trigger": "Stop stale Redis cache fills after a Rust service updates a row.",
+    "skip": "Change a PostgreSQL constraint in Diesel.",
+    "check": "Test hit, miss, expiry, Redis outage, concurrent fills, stale invalidation and tenant separation. For leases test an old holder resuming after expiry."
+  },
+  {
+    "skill": "rust-auth",
+    "trigger": "Enforce tenant-scoped authorization in my Rust service even for admins.",
+    "skip": "Audit third-party Rust crates for advisories.",
+    "check": "Test anonymous, expired, wrong audience, revoked, insufficient role, same-role different tenant and authorized cases with synthetic identities. Assert denial leaves state unchanged."
+  },
+  {
+    "skill": "rust-grpc",
+    "trigger": "Add cancellation and backpressure to a Rust tonic server stream.",
+    "skip": "Handle malformed JSON in Axum.",
+    "check": "Test old and new clients, missing optional values, unsupported variants, deadline expiry, slow readers and stream cancellation. Confirm producer tasks terminate."
+  },
+  {
+    "skill": "rust-messaging",
+    "trigger": "Design a Rust outbox worker resilient to duplicate RabbitMQ messages.",
+    "skip": "Send work between local Rust threads with a bounded channel.",
+    "check": "Simulate duplicate delivery, crash after commit before ack, publish timeout, out-of-order events and poison messages. Count effects and verify eventual recovery."
+  },
+  {
+    "skill": "rust-testing",
+    "trigger": "Turn this flaky Rust race test into a deterministic regression.",
+    "skip": "Record a production throughput baseline.",
+    "check": "For a fix, reproduce failure before the change when practical, then run the targeted and related suites. Check the intended tests actually ran and report filtered or ignored cases."
+  },
+  {
+    "skill": "rust-security",
+    "trigger": "Assess a RustSec advisory affecting our transitive build dependency.",
+    "skip": "Choose between an enum and typestate for a workflow.",
+    "check": "Test malformed and oversized input, failure cleanup and redaction. Report advisory database freshness, target coverage and unresolved risks separately."
+  },
+  {
+    "skill": "rust-performance",
+    "trigger": "Investigate why Rust import latency doubled and identify the bottleneck.",
+    "skip": "Choose Rust variable names for readability.",
+    "check": "Check outputs against baseline, compare small and production-sized inputs, include worst-case behavior and state when a difference is within measurement noise."
+  },
+  {
+    "skill": "rust-observability",
+    "trigger": "Add tracing to a Rust job without recording its token or losing async context.",
+    "skip": "Tune a flamegraph benchmark.",
+    "check": "Capture success, error and concurrent traces in a test subscriber. Check parentage, redaction, metric cardinality and behavior with a slow or unavailable exporter."
+  },
+  {
+    "skill": "rust-debugging",
+    "trigger": "Find the root cause of a Rust linker error seen only in CI.",
+    "skip": "Plan a Cargo edition migration.",
+    "check": "Rerun the original command and a neighboring configuration. Report the causal evidence, remaining uncertainty and how the regression is covered."
+  },
+  {
+    "skill": "rust-devops",
+    "trigger": "Build a small non-root container for a Rust binary in CI.",
+    "skip": "Change a handler's response JSON.",
+    "check": "Validate workflow syntax, build a clean artifact and smoke-test startup, configuration failure and shutdown in the intended runtime where possible. List unavailable platforms."
+  },
+  {
+    "skill": "rust-code-review",
+    "trigger": "Review this Rust diff for regressions and give line-specific findings only.",
+    "skip": "Implement a new CLI flag without a review.",
+    "check": "Validate findings against unchanged context and existing tests. Lead with actionable findings in impact order, or explicitly state none found, then list checks and residual gaps."
+  },
+  {
+    "skill": "rust-cli",
+    "trigger": "Add JSON output to a Rust CLI without breaking shell pipelines.",
+    "skip": "Add a button to a Tauri window.",
+    "check": "Run the built binary with valid and invalid flags, redirected input and output, paths with spaces and a closed pipe. Assert stdout, stderr and exit code independently."
+  },
+  {
+    "skill": "rust-wasm",
+    "trigger": "Fix a wasm-bindgen browser buffer corrupted after memory growth.",
+    "skip": "Write a native Rust C header.",
+    "check": "Build the declared target and execute a host-level test using the project's browser or WASI runner. Test errors and resource cleanup. Label compile-only coverage explicitly."
+  },
+  {
+    "skill": "rust-embedded",
+    "trigger": "Design a bounded UART interrupt queue for no_std Rust firmware.",
+    "skip": "Add a Tokio queue to an HTTP service.",
+    "check": "Run host tests for pure logic, cross-build the exact target and inspect section sizes when tools permit. Distinguish simulator, board and compile-only evidence."
+  },
+  {
+    "skill": "rust-ffi",
+    "trigger": "Wrap a C byte-buffer API with a safe Rust ownership contract.",
+    "skip": "Optimize a pure Rust Vec initializer.",
+    "check": "Compile a minimal foreign caller with the matching header. Verify layout, null and empty conventions, error translation, one-time release and callback teardown within the documented contract."
+  },
+  {
+    "skill": "rust-networking",
+    "trigger": "Fix a Rust TCP decoder dropping the second frame in one read.",
+    "skip": "Change protobuf field numbering.",
+    "check": "Use loopback or in-memory peers. Test fragmentation, coalescing, oversized lengths, premature EOF, slow peers, cancellation and partial writes. Bound every stalled scenario."
+  },
+  {
+    "skill": "rust-desktop",
+    "trigger": "Prevent a Rust Tauri window from applying a stale background result.",
+    "skip": "Handle a Rust CLI broken pipe.",
+    "check": "Test invalid IPC, denied windows, rapid repeated actions, close during work and restart. Build and smoke-test intended platforms where available and report any missing GUI coverage."
+  }
+]
