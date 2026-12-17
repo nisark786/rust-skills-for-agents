@@ -1,3 +1,6 @@
+use candidate::normalize;
+use std::borrow::Cow;
+
 #[test]
 fn ownership_contract() {
     for input in ["", "  green  ", " café ", "🌱"] {

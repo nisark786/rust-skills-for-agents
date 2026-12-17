@@ -36,7 +36,11 @@ def inventory(folder):
     for f in folder.rglob("*"):
         if f.is_symlink() or not (f.is_dir() or f.is_file()):
             raise ValueError(f"Refusing link or special file: {f}")
-        result[f.relative_to(folder)] = None if f.is_dir() else f.read_bytes()
+        data = None if f.is_dir() else f.read_bytes()
+        # Git may check out Markdown with CRLF. Keep all other bytes significant.
+        if data is not None and f.suffix == ".md":
+            data = data.replace(b"\r\n", b"\n")
+        result[f.relative_to(folder)] = data
     return result
 
 

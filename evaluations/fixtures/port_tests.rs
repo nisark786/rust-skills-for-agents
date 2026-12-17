@@ -1,3 +1,5 @@
+use candidate::{port, InvalidPort};
+
 #[test]
 fn port_contract() {
     assert_eq!(port(None), Ok(443));

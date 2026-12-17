@@ -13,7 +13,7 @@ Coordinate Rust threads, channels, shared state, atomic ordering and lock lifeti
 
 1. List threads, shared invariants, critical sections, lock order, blocking points and termination conditions. Identify the operation that must appear atomic.
 2. Prefer scoped threads for borrowed work and a bounded channel when one owner can serialize changes. Use a Mutex for compound invariants, considering RwLock only with measured read contention.
-3. For atomics state what each operation synchronizes. Relaxed is appropriate for independent counters with no publication role. Document poison recovery and close all sender clones before waiting for receiver termination.
+3. For atomics state what each operation synchronizes. Relaxed is appropriate for independent counters with no publication role. For a limited counter, use a checked atomic update or guard the whole check and decrement under one lock. A separate load and subtract can race or underflow. Document poison recovery and close all sender clones before waiting for receiver termination.
 
 ## Guardrails
 

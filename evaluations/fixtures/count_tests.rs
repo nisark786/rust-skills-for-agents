@@ -1,3 +1,5 @@
+use candidate::count_unique;
+
 #[test]
 fn order_contract() {
     assert!(count_unique(&[]).is_empty());

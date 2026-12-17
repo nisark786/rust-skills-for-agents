@@ -46,7 +46,7 @@ For one skill, omit the profile.
 python3 scripts/install.py --project ../my-rust-project --agent codex --skill rust-ownership
 ```
 
-The installer copies entire folders, deduplicates shared destinations and skips identical copies. It stops on detected conflicts before copying. If your agent scans multiple paths, use one supported path per skill to avoid duplicate entries. To install manually, copy a complete folder such as [rust-ownership](skills/rust-ownership) into a supported location.
+The installer copies entire folders, deduplicates shared destinations and skips identical copies. Markdown files differing only in LF or CRLF line endings are left untouched. It stops on detected conflicts before copying. If your agent scans multiple paths, use one supported path per skill to avoid duplicate entries. To install manually, copy a complete folder such as [rust-ownership](skills/rust-ownership) into a supported location.
 
 **Updates and removal.** Review the diff against the newer checkout. Move any outdated skill folders to a backup outside discovery paths, then rerun the installer and reconcile local edits. To remove skills, move just the folders you installed out of the agent's skills directory. The installer leaves existing project instructions alone.
 
@@ -63,9 +63,11 @@ For persistent project conventions, adapt the optional [engineering rules](rules
 ```sh
 python3 scripts/validate.py
 python3 scripts/test_install.py
+python3 scripts/test_guidance.py
+python3 evaluations/test_activation.py
 python3 evaluations/run.py --self-test
 ```
 
-The first two commands require Python only. The third uses a modern stable Rust compiler and no external crates. The optional [Codex discovery check](scripts/check_codex.py) needs a Codex CLI with the app-server skills/list method. Discovery checks and Rust fixture checks measure different things. Use the [evaluation guide](evaluations/README.md) to measure agent behavior.
+Use Python 3.9+ with SQLite support and Git. The final command uses a modern stable Rust compiler and no external crates. It runs eight broken starters and eight controls, including a two-writer SQLite test. The guidance checks cover selected decisions and known contradictions across all 38 skills. Live activation rates require actual client traces. The optional [Codex discovery check](scripts/check_codex.py) needs a Codex CLI with the app-server skills/list method. Discovery checks and Rust fixture checks measure different things. Use the [evaluation guide](evaluations/README.md) to measure agent behavior.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for changes to the catalog.

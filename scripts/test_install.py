@@ -52,6 +52,42 @@ class InstallerTest(unittest.TestCase):
         self.assertEqual(changed.read_text(), "mine")
         self.assertEqual(list(self.root.iterdir()), [changed.parent])
 
+    def test_markdown_checkout_line_endings(self):
+        args = ["--agent", "codex", "--skill", "rust-ownership"]
+        self.run_cli(*args)
+        for path in self.root.rglob("*.md"):
+            crlf = path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+            path.write_bytes(crlf)
+            self.assertIn("Unchanged", self.run_cli(*args))
+            self.assertEqual(path.read_bytes(), crlf)
+        changed = self.root / "rust-ownership/references/decision.md"
+        data = changed.read_bytes() + b"local edit\r\n"
+        changed.write_bytes(data)
+        self.run_cli(*args, fails=True)
+        self.assertEqual(changed.read_bytes(), data)
+
+    def test_other_bytes_remain_significant(self):
+        for value in (b"extra space ", b"lone\r", b"\r\n"):
+            file = self.project / "other.bin"
+            file.write_bytes(value)
+            self.assertEqual(inventory(self.project)[Path("other.bin")], value)
+
+    def test_agent_profile_matrix(self):
+        for agent, destination in DEST.items():
+            for profile, count in [("core", 9), ("systems", 15), ("backend", 17), ("all", 38)]:
+                with self.subTest(agent=agent, profile=profile):
+                    original = self.project
+                    self.project = original / (agent + "-" + profile)
+                    self.project.mkdir()
+                    try:
+                        args = ["--agent", agent, "--profile", profile]
+                        self.run_cli(*args)
+                        root = self.project / destination / "skills"
+                        self.assertEqual(len(list(root.iterdir())), count)
+                        self.assertEqual(self.run_cli(*args).count("Unchanged"), count)
+                    finally:
+                        self.project = original
+
     def test_link(self):
         outside = self.project / "outside"
         outside.mkdir()

@@ -1,13 +1,13 @@
 ---
 name: rust-database
-description: "Implement Rust PostgreSQL, SQLx or Diesel transactions, query correctness, migrations and pool limits. Skip Redis cache policy or non-database data structures."
+description: "Implement Rust database transactions with PostgreSQL, SQLite, SQLx or Diesel, query correctness, migrations and pool limits. Skip Redis cache policy or non-database data structures."
 ---
 
 # Database in Rust
 
 ## Scope
 
-Implement Rust PostgreSQL, SQLx or Diesel transactions, query correctness, migrations and pool limits. For Redis cache policy or non-database data structures, skip this workflow. Follow project instructions and the selected crate's edition, minimum Rust version, feature set and target. Match dependencies to the lockfile where available.
+Implement Rust database transactions with PostgreSQL, SQLite, SQLx or Diesel, query correctness, migrations and pool limits. For Redis cache policy or non-database data structures, skip this workflow. Follow project instructions and the selected crate's edition, minimum Rust version, feature set and target. Match dependencies to the lockfile where available.
 
 ## Procedure
 
@@ -17,7 +17,7 @@ Implement Rust PostgreSQL, SQLx or Diesel transactions, query correctness, migra
 
 ## Guardrails
 
-Never mutate applied migration history or run destructive checks on live data. Do not wrap synchronous Diesel calls directly in async handlers. Bound blocking work and pool acquisition.
+Never mutate applied migration history or run destructive checks on live data. Do not wrap synchronous Diesel calls directly in async handlers. Bound blocking work and pool acquisition. For SQLite, use separate connections to the same temporary file for contention tests. Recheck behavior on the deployment engine before claiming coverage of PostgreSQL isolation or retries.
 
 When two transactions pass the same availability check, read [the decision example and failure test](references/decision.md) before choosing an approach.
 

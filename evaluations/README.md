@@ -1,37 +1,64 @@
-# Evaluate behavior separately from packaging
+# Evaluating Rust skills
 
-## 1. Discovery
+Use three independent signals. **Discovery** shows whether a client lists the files. **Activation** measures whether it selects the intended skill. **Implementation** checks what candidate code does. A passing check in one category cannot establish the other two.
 
-Install a profile in a disposable project and inspect the client's skill list. Confirm each expected name appears once, has a readable description and resolves its relative reference. For Codex run `python3 scripts/check_codex.py` from the repository root. This checks the local CLI via its app server with a temporary Codex home. It does not send a model prompt.
+## 1. Discovery and instruction checks
 
-## 2. Activation
+Run `python3 scripts/check_codex.py` from the repository root with Codex CLI installed. This lists project skills via the local app server with a temporary home. It sends no model prompts. For other clients, check the project skill list in a new session, inspect the source path and open a relative reference.
 
-[The case set](cases.json) pairs one positive prompt and one near miss for each skill. Use a new session for each prompt. Provide only the prompt and the same project context, without the skill name or scoring guide. Record observed skill loads from the client trace. If the trace is unavailable mark selection unknown. A different skill may be correct for a near miss.
+Run `python3 scripts/validate.py` and `python3 scripts/test_guidance.py`. The [reviewed rules](../scripts/guidance.py) cover one key decision per skill. They check that a prompt cue is relevant, required language is present, a known contradictory directive is absent and the scenario rubric agrees with the verification section. The tests inject five defects per skill in memory. Phrase checks can miss paraphrases or reject valid rewrites. Review the engineering meaning separately.
 
-- Positive activation = positive prompts loading the named skill divided by observable positive prompts.
-- False activation = near misses loading that skill divided by observable near misses.
-- Report unknowns, counts and client versions. Repeat ambiguous prompts and include unseen paraphrases. These cases are authored expectations, not measured scores.
+## 2. Live activation trials
 
-## 3. Implementation
-
-For each task, copy only the starter into a fresh project as `lib.rs`. Keep the tests and solution code outside that project. Compare two independent sessions with identical model, settings, permissions and prompts, one without these skills and one with them. Alternate run order. Reject edits to the contract, test harness or signature.
-
-| Starter | Prompt | Expected skill |
-| --- | --- | --- |
-| [port.rs](fixtures/port.rs) | Default only missing ports to 443. Accept any valid u16 including zero. Return InvalidPort on malformed or out-of-range input. | rust-core |
-| [normalize.rs](fixtures/normalize.rs) | Trim whitespace and replace underscores with hyphens. Borrow the trimmed input when no rewrite is needed. | rust-ownership |
-| [count.rs](fixtures/count.rs) | Return each distinct string and count in first-seen order, with expected linear running time. | rust-collections |
-
-Inspect the candidate first. Rust tests run native code. Use an isolated disposable environment for unfamiliar candidates. From this repository run the corresponding command, replacing the file path.
+Choose a client and a new folder outside this checkout. Valid clients are `codex`, `claude`, `antigravity`, `cursor` and `copilot`. Preparing or scoring a trial runs locally without sending prompts.
 
 ```sh
-python3 evaluations/run.py --case port --candidate ../trial/lib.rs
-python3 evaluations/run.py --case normalize --candidate ../trial/lib.rs
-python3 evaluations/run.py --case count --candidate ../trial/lib.rs
+python3 evaluations/activation.py prepare --client codex --out ../trial-codex --seed 1
+python3 evaluations/activation.py score ../trial-codex/observations.json
 ```
 
-Run `python3 evaluations/run.py --self-test` to verify that each starter compiles and fails its contract and each control solution passes. The harness checks representative cases. Review allocation, complexity, API stability, safety and test claims separately. These small exercises give no coverage of framework integrations or hardware.
+1. Open **only** the generated `project` directory in the selected client. It contains all 38 installed skills and a minimal Rust crate. Confirm discovery first. Record client version and model at the top of `observations.json`. Keep this file and the answer key outside the project.
+2. For each row in `prompts.json`, start a fresh session, submit just its prompt, use read-only mode and restore a clean project between trials. Avoid explicit skill invocations. This measures initial selection, even when the client needs more context for implementation. Use a new output directory per version, model or repeat.
+3. Check actual skill loads in the client trace. Record all observed names in `loaded` and cite a local trace event in `evidence`. Use `[]` only for a complete trace confirming no skill loaded. Keep `null` for unavailable clients, missing events, timeouts or incomplete traces. A model's own claim or a file listing alone is insufficient. Keep raw traces private.
+4. Run the scorer again. Use `--require-complete` to exit with an error on missing or unknown trials. It also rejects invalid or repeated IDs, missing evidence on observed rows and a changed skill or case set. Evidence is reviewed manually. The scorer cannot verify the truth of an evidence note.
 
-## 4. Record results
+For Codex, this optional command starts **one real model request** with the installed CLI. Replace PROMPT_ID with an ID from the generated list. Account quotas and charges may apply. Review any partial capture before moving it aside and retrying.
 
-For each run capture commit, client and model version, profile, task, observed skills, commands, compile result, contract result, manual findings and untested paths. Compare pass counts and time with the baseline. Treat unsafe workarounds, fabricated checks and changed test expectations as failures. Report sample size and environment, including unavailable clients.
+```sh
+python3 evaluations/activation.py capture-codex ../trial-codex PROMPT_ID
+```
+
+For a trace confirming that only rust-core loaded, a completed row might look like the example below. Retain the actual generated ID.
+
+```json
+{"id": "PROMPT_ID", "loaded": ["rust-core"], "evidence": "Local trace event 14, rust-core/SKILL.md read"}
+```
+
+[The case set](cases.json) contains a positive prompt and a near miss per skill. The scorer reports positive activation and false activation as fractions of **observed** positives and near misses respectively. Each hit means the target skill loaded. Other skills may correctly load on a near miss. A zero denominator yields null. Report unknown counts and both denominators alongside rates. The [scorer tests](test_activation.py) use synthetic observations and provide no live scores.
+
+## 3. Implementation benchmarks
+
+Copy only the starter into a fresh project as `src/lib.rs`. Keep the solution and contract outside that project. Use the same task, toolchain, permissions and model in two fresh sessions with and without the relevant skills installed. Alternate run order. Require the public API to stay unchanged. Use standard Rust with no external dependencies.
+
+| Starter | Task | Expected skill |
+| --- | --- | --- |
+| [port.rs](fixtures/port.rs) | Default only missing ports to 443. Accept all valid u16 values and reject malformed input. | rust-core |
+| [normalize.rs](fixtures/normalize.rs) | Trim whitespace and replace underscores with hyphens. Borrow the trimmed slice if no rewrite is needed. | rust-ownership |
+| [count.rs](fixtures/count.rs) | Count distinct strings in first-seen order with expected linear running time. | rust-collections |
+| [wake.rs](fixtures/wake.rs) | Yield once, request exactly one wake while pending and finish at the next poll. | rust-async |
+| [permits.rs](fixtures/permits.rs) | Allow concurrent callers to take one available permit each. Never underflow or oversell. | rust-concurrency |
+| [access.rs](fixtures/access.rs) | Only active editors of the requested tenant may write. Deny absent principals. | rust-auth |
+| [adapters.rs](fixtures/adapters.rs) | Share the age 5 through 12 inclusive eligibility rule between CLI and HTTP adapters. | rust-architecture |
+| [seats.rs](fixtures/seats.rs) | Return one parameterized SQLite UPDATE decrementing positive remaining seats for tenant ?1 and course ?2. | rust-database |
+
+Inspect candidates before running them. Tests execute native code and the seats test executes SQL. Use an isolated environment without secrets for unfamiliar code. Run from the skills checkout with a case name from the table.
+
+```sh
+python3 evaluations/run.py --case wake --candidate ../trial/src/lib.rs
+python3 evaluations/run.py --self-test --case seats
+python3 evaluations/run.py --self-test
+```
+
+The harness compiles a library and a separate downstream consumer with rustc. Every starter must compile and fail the intended contract. Every [control](controls) must pass. The [SQLite host](seats.py) runs the Rust-generated SQL against a temporary database, rolls back a write, and races two connections for the final seat. This covers SQLite behavior only. The concurrent permits test samples schedules. The adapter test compares every u8 input, but code review must still confirm shared logic. Also review complexity, safety and changes to public signatures.
+
+Record client, model, skill revision, prompt, baseline, commands, compile result, contract result and remaining risks per run. Count test tampering and fabricated evidence as failures. Publish aggregate results only with their scope and sample sizes.

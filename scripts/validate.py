@@ -3,6 +3,7 @@ import json
 import re
 from pathlib import Path
 
+from guidance import POLICY, check_guidance, normalized
 from install import SOURCE, PROFILES, select
 
 ROOT = SOURCE.parent
@@ -50,10 +51,15 @@ def validate():
         select(profile, [])
     cases = json.loads((ROOT / "evaluations/cases.json").read_text(encoding="utf-8"))
     require(sorted(x["skill"] for x in cases) == names, "Missing or duplicate evaluation case")
+    require(sorted("rust-" + k for k in POLICY) == names, "Missing or orphaned guidance rule")
+    prompts = [normalized(c[field]) for c in cases for field in ("trigger", "skip")]
+    require(len(set(prompts)) == len(prompts), "Duplicate activation prompt")
     for case in cases:
         require(all(case[k].strip() for k in ["trigger", "skip", "check"]), case["skill"])
-        require(case["trigger"] != case["skip"], case["skill"])
-    print(f"Validated {len(names)} skills, local links, profiles and {len(cases)*2} evaluation prompts")
+        folder = SOURCE / case["skill"]
+        check_guidance(case, (folder / "SKILL.md").read_text(encoding="utf-8"),
+                       (folder / "references/decision.md").read_text(encoding="utf-8"))
+    print(f"Validated {len(names)} skills, reviewed decision rules, local links, profiles and {len(cases)*2} evaluation prompts")
 
 
 if __name__ == "__main__":

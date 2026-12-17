@@ -33,7 +33,7 @@ Install a single folder by its exact name or use a profile from the [installatio
 - [rust-backend](../skills/rust-backend/SKILL.md) — Design Rust HTTP service contracts, resilience, request budgets and idempotent mutations.
 - [rust-axum](../skills/rust-axum/SKILL.md) — Implement Rust Axum handlers, extractors, Router state, Tower layers and rejections.
 - [rust-actix](../skills/rust-actix/SKILL.md) — Build Rust Actix Web routes, web::Data state, extractors, middleware and ResponseError mappings.
-- [rust-database](../skills/rust-database/SKILL.md) — Implement Rust PostgreSQL, SQLx or Diesel transactions, query correctness, migrations and pool limits.
+- [rust-database](../skills/rust-database/SKILL.md) — Implement Rust database transactions with PostgreSQL, SQLite, SQLx or Diesel, query correctness, migrations and pool limits.
 - [rust-redis](../skills/rust-redis/SKILL.md) — Design Rust Redis cache keys, expiration, invalidation, contention handling and leases.
 - [rust-auth](../skills/rust-auth/SKILL.md) — Implement defensive Rust identity, session validation, JWT verification and resource authorization.
 - [rust-grpc](../skills/rust-grpc/SKILL.md) — Build Rust tonic and prost gRPC services, compatible protobuf schemas and bounded streams.
